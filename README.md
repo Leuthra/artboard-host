@@ -40,6 +40,7 @@ Built for **Claude Design** exports (it reads their `canvas.json`), and works wi
 
 **Hosting**
 - One Cloudflare Worker with R2 for files and D1 for metadata. The free plan is enough for most studios.
+- Or a single Docker / Podman container on any server (Node.js, SQLite, files on disk).
 
 ## How an export becomes a prototype
 
@@ -104,6 +105,24 @@ for example `admin.yourpreview.com` and `yourpreview.com`, and set these in `wra
 
 Run `npm run deploy` again after changing them.
 
+## Deploy with Docker / Podman (any VPS)
+
+The same code also runs on plain Node.js: [`server/node.ts`](server/node.ts) swaps the Cloudflare bindings for
+a SQLite file (`node:sqlite`) and a folder on disk. The data lives in the `artboard-data` volume.
+
+```bash
+git clone https://github.com/Leuthra/artboard-host && cd artboard-host
+cp deploy/artboard.env.example deploy/artboard.env && chmod 600 deploy/artboard.env   # then edit it
+deploy/podman.sh          # builds the image and starts the container on 127.0.0.1:3870
+```
+
+Put a reverse proxy with HTTPS in front of it, for example nginx ([`deploy/nginx.conf`](deploy/nginx.conf)) plus certbot.
+`ADMIN_HOST` accepts several hostnames, so `localhost:3870` in it lets you open the admin through an SSH tunnel
+(`ssh -L 3870:127.0.0.1:3870 user@server`, then http://localhost:3870/admin) before you have an admin domain.
+With Docker, run the same `build` / `run` commands with `docker` instead of `podman`.
+
+Back up the data with `podman volume export artboard-data > artboard-data.tar`.
+
 ## Viewer shortcuts
 
 | Key | |
@@ -146,7 +165,9 @@ src/index.ts       routing by hostname (admin vs viewer)
 src/admin.ts       admin panel and upload API
 src/public.ts      viewer, password gate, prototype files, readable URLs
 src/i18n.ts        UI strings (en, id)
-src/lib.ts         crypto, paths, MIME types
+src/lib.ts         crypto, paths, MIME types, slugs
+server/node.ts     Node.js runtime for Docker / Podman
+deploy/            Podman script, env example, nginx example
 public/admin/      upload script (unzips in the browser, reads canvas.json)
 public/viewer/     viewer script and styles (device frames are pure CSS)
 migrations/        D1 schema

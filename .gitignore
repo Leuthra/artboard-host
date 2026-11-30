@@ -10,3 +10,5 @@ skills/
 .impeccable/
 *.zip
 dist/
+data/
+deploy/*.env

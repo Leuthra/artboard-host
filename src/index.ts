@@ -8,7 +8,8 @@ const VIEWER_ASSETS = /^\/viewer\/(viewer\.js|viewer\.css)$/;
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    const isAdminHost = url.host === env.ADMIN_HOST;
+    // ADMIN_HOST may list several hostnames, separated by commas.
+    const isAdminHost = env.ADMIN_HOST.split(',').some((h) => h.trim() === url.host);
 
     // Fail closed: with a guessable SESSION_SECRET anyone could forge cookies.
     const problem = configProblem(env);
