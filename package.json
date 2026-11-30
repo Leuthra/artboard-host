@@ -25,7 +25,7 @@
     "postinstall": "npm run vendor",
     "typecheck": "tsc --noEmit",
     "demo:zip": "node scripts/zip-demo.mjs",
-    "test": "node --test tests/"
+    "test": "node --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "hono": "^4.6.0"
