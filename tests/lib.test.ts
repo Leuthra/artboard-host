@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { checkPassword, cleanPath, configProblem, hashPassword, safeEqual, sign, slugify, verify, withSlugs } from '../src/lib.ts';
+
+test('cleanPath keeps normal paths and rejects escapes', () => {
+  assert.equal(cleanPath('Home.html'), 'Home.html');
+  assert.equal(cleanPath('./assets//logo.svg'), 'assets/logo.svg');
+  assert.equal(cleanPath('a\\b.png'), 'a/b.png');
+  assert.equal(cleanPath('../secret'), null);
+  assert.equal(cleanPath('a/../../b'), null);
+  assert.equal(cleanPath('.env'), null);
+  assert.equal(cleanPath('assets/.hidden/x'), null);
+  assert.equal(cleanPath(''), null);
+  assert.equal(cleanPath('x'.repeat(600)), null);
+});
+
+test('slugify', () => {
+  assert.equal(slugify('Home & sign-in'), 'home-sign-in');
+  assert.equal(slugify('Search · Ctrl K'), 'search-ctrl-k');
+  assert.equal(slugify('Café Crème'), 'cafe-creme');
+  assert.equal(slugify('***'), '');
+});
+
+test('passwords hash and verify', async () => {
+  const hash = await hashPassword('correct horse');
+  assert.ok(await checkPassword('correct horse', hash));
+  assert.ok(!(await checkPassword('wrong', hash)));
+  assert.ok(!(await checkPassword('correct horse', 'md5$x')));
+});
+
+test('signatures', async () => {
+  const sig = await sign('k'.repeat(32), 'data');
+  assert.ok(await verify('k'.repeat(32), 'data', sig));
+  assert.ok(!(await verify('k'.repeat(32), 'other', sig)));
+  assert.ok(!(await verify('k'.repeat(32), 'data', 'not-base64!')));
+  assert.ok(await safeEqual('k', 'same', 'same'));
+  assert.ok(!(await safeEqual('k', 'same', 'diff')));
+});
+
+test('configProblem rejects example and short secrets', () => {
+  const env = (SESSION_SECRET: string, ADMIN_PASSWORD = 'pw') => ({ SESSION_SECRET, ADMIN_PASSWORD }) as any;
+  assert.ok(configProblem(env('short')));
+  assert.ok(configProblem(env('change-me-to-a-long-random-string-0123456789')));
+  assert.ok(configProblem(env('x'.repeat(40), '')));
+  assert.equal(configProblem(env('x'.repeat(40))), null);
+});
+
+test('withSlugs builds readable, unique URLs', () => {
+  const m = withSlugs({
+    source: 'canvas',
+    entry: null,
+    tabs: [
+      { id: 'phone', name: 'Phone' },
+      { id: 'x', name: 'V' }, // "v" is a reserved route segment
+    ],
+    screens: [
+      { file: 'PhoneHome.html', title: 'Phone home', tab: 'phone', w: 390, h: 844 },
+      { file: 'PhoneHome2.html', title: 'Phone home', tab: 'phone', w: 390, h: 844 },
+      { file: 'Orphan.html', title: 'Orphan', tab: 'null', w: 390, h: 844 },
+      { file: 'Untitled.dc.html', title: '', tab: 'x', w: 1440, h: 900 },
+    ],
+  });
+  assert.deepEqual(m.tabs.map((t) => t.slug), ['phone', 'v-2']);
+  assert.deepEqual(m.screens.map((s) => `${s.tab}/${s.slug}`), ['phone/home', 'phone/home-2', 'phone/orphan', 'x/untitled']);
+});

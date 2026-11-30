@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.dev.vars
+public/admin/fflate.js
+
+# local only, never commit (client work, test output, editor tooling)
+samples/
+probe/
+skills/
+.impeccable/
+*.zip
+dist/

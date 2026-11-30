@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+ADMIN_PASSWORD=admin
+SESSION_SECRET=change-me-to-a-long-random-string
+
+# Optional local overrides of the defaults in wrangler.jsonc
+# BRAND_NAME=Acme Preview
+# BRAND_COLOR=#E8590C
+# UI_LANG=id
+# TIMEZONE=Asia/Jakarta

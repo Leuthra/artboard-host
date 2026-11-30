@@ -1,0 +1,19 @@
+{
+  "launch": { "view": "canvas", "page": "web" },
+  "pages": [
+    { "id": "web", "name": "Website" },
+    { "id": "mobile", "name": "Mobile app" },
+    { "id": "dark", "name": "Dark mode" }
+  ],
+  "artboards": [
+    { "file": "Home.html", "title": "Home", "page": "web", "x": 0, "y": 0, "w": 1440, "h": 900 },
+    { "file": "Pricing.html", "title": "Pricing", "page": "web", "x": 1520, "y": 0, "w": 1440, "h": 900 },
+    { "file": "Signup.html", "title": "Sign up", "page": "web", "x": 3040, "y": 0, "w": 1440, "h": 900 },
+    { "file": "MobileHome.html", "title": "Home", "page": "mobile", "x": 0, "y": 0, "w": 390, "h": 844 },
+    { "file": "MobileDetail.html", "title": "Coffee detail", "page": "mobile", "x": 470, "y": 0, "w": 390, "h": 844 },
+    { "file": "MobileProfile.html", "title": "Profile", "page": "mobile", "x": 940, "y": 0, "w": 390, "h": 844 },
+    { "file": "MobileHomeDark.html", "title": "Home (dark)", "page": "dark", "x": 0, "y": 0, "w": 390, "h": 844 },
+    { "file": "MobileDetailDark.html", "title": "Coffee detail (dark)", "page": "dark", "x": 470, "y": 0, "w": 390, "h": 844 },
+    { "file": "MobileProfileDark.html", "title": "Profile (dark)", "page": "dark", "x": 940, "y": 0, "w": 390, "h": 844 }
+  ]
+}

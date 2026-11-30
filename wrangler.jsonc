@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "artboard-host",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+
+  // Static files for the admin and viewer UI. The Worker always runs first so it
+  // can decide per hostname what may be served.
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "prototypes" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "prototypes",
+      // Replace with the id printed by `wrangler d1 create prototypes` before deploying.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "vars": {
+    // Hostname (with port in dev) that serves the admin panel. Every other hostname
+    // serves the public viewer. Keep them on different hostnames: prototypes run
+    // arbitrary JavaScript and must never share an origin with the admin panel.
+    "ADMIN_HOST": "localhost:8787",
+    // Base URL of the public viewer, used to build share links in the admin.
+    "PUBLIC_ORIGIN": "http://127.0.0.1:8787",
+    "BRAND_NAME": "Artboard Host",
+    "BRAND_COLOR": "#0D99FF",
+    "BRAND_LOGO_URL": "",
+    "BRAND_HOME_URL": "",
+    // "en" (default) or "id" (Bahasa Indonesia)
+    "UI_LANG": "en",
+    // Time zone used for dates in the admin panel
+    "TIMEZONE": "UTC"
+  }
+  // Secrets (set with `wrangler secret put`, or .dev.vars locally):
+  //   ADMIN_PASSWORD  – password for the admin panel
+  //   SESSION_SECRET  – long random string used to sign cookies
+}
