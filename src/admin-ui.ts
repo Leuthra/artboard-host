@@ -78,7 +78,7 @@ function itemInfo(env: Env, t: T, p: Project, m: Manifest | null, item: string) 
     const s = withSlugs(m);
     const screen = s.screens.find((x) => x.file === item);
     const tab = screen && s.tabs.find((x) => x.id === screen.tab);
-    if (screen && tab) return { title: screen.title, url: `${base}/${tab.slug}/${screen.slug}?notrack=1` };
+    if (screen && tab) return { title: s.tabs.length > 1 ? `${tab.name} › ${screen.title}` : screen.title, url: `${base}/${tab.slug}/${screen.slug}?notrack=1` };
   }
   return { title: item, url: `${base}?notrack=1` };
 }

@@ -224,6 +224,7 @@ const en = {
   "a.pNext": "Next",
   "a.pNotes": "Notes",
   "a.pEnd": "End of presentation",
+  "a.pPageN": "Page {n}",
   "a.pNoNotes": "No notes for this slide.",
 
   // viewer
@@ -538,6 +539,7 @@ const id: Record<Key, string> = {
   "a.pNext": "Berikutnya",
   "a.pNotes": "Catatan",
   "a.pEnd": "Akhir presentasi",
+  "a.pPageN": "Halaman {n}",
   "a.pNoNotes": "Tidak ada catatan untuk slide ini.",
 
   'v.screens': 'Layar',

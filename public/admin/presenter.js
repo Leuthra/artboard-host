@@ -7,7 +7,7 @@ const url = (n, extra = '') => `${P.viewer}/${n}?v=${P.version}&pt=${encodeURICo
 
 let index = 0;
 let audience = null;
-const count = Math.max(1, P.count || 1);
+let count = Math.max(1, P.count || 1); // PDFs report their page count once loaded
 
 document.getElementById('app').innerHTML = `
 <header><b>${esc(P.title)}</b><span id="clock"></span>
@@ -27,7 +27,9 @@ const $ = (id) => document.getElementById(id);
 const cur = $('cur');
 const nxt = $('nxt');
 
-$('strip').innerHTML = Array.from({ length: count }, (_, i) => `<button data-i="${i}" title="${esc(P.slides[i]?.title || '')}">${i + 1}</button>`).join('');
+const renderStrip = () =>
+  ($('strip').innerHTML = Array.from({ length: count }, (_, i) => `<button data-i="${i}" title="${esc(P.slides[i]?.title || '')}">${i + 1}</button>`).join(''));
+renderStrip();
 
 function send(win, msg) {
   win?.postMessage(msg, P.origin);
@@ -46,7 +48,7 @@ function show(i, { fromViewer = false } = {}) {
     nxt.src = nextSrc;
   }
   $('pos').textContent = `${index + 1} / ${count}`;
-  $('nextTitle').textContent = index + 1 < count ? P.slides[index + 1]?.title || '' : T.pEnd;
+  $('nextTitle').textContent = index + 1 < count ? P.slides[index + 1]?.title || (T.pPageN || '{n}').replace('{n}', index + 2) : T.pEnd;
   const notes = P.slides[index]?.notes;
   $('notes').innerHTML = notes ? esc(notes).replace(/\n/g, '<br>') : `<span class="muted">${esc(T.pNoNotes)}</span>`;
   document.querySelectorAll('#strip button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === index));
@@ -62,6 +64,11 @@ function step(dir) {
 
 window.addEventListener('message', (e) => {
   if (e.origin !== P.origin || e.data?.type !== 'pv:at' || e.source !== cur.contentWindow) return;
+  if (e.data.count > 0 && e.data.count !== count) {
+    count = e.data.count;
+    renderStrip();
+    show(index, { fromViewer: true });
+  }
   const n = Number(e.data.item);
   if (n && n - 1 !== index) show(n - 1, { fromViewer: true });
 });

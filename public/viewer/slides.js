@@ -173,6 +173,8 @@ async function setupPdf() {
   state.index = Math.min(state.index, state.count - 1);
   render(false);
   layout();
+  // The page count is only known now; tell a presenter view that is waiting for it.
+  window.Collab.announce({ type: 'pv:at', item: String(state.index + 1), count: state.count });
 }
 
 let renderTask = null;
@@ -517,5 +519,6 @@ window.Collab.start({
   },
   step,
   itemLabel: (n) => label(Number(n) - 1),
+  count: () => state.count,
   toast,
 });

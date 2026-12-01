@@ -14,10 +14,6 @@ Built for **Claude Design** exports (it reads their `canvas.json`), and works wi
 |---|---|
 | ![Phone frame](docs/viewer-phone.png) | ![Device menu](docs/viewer-devices.png) |
 
-| Screen list and grid | Admin |
-|---|---|
-| ![Grid](docs/viewer-grid.png) | ![Admin](docs/admin.png) |
-
 ## Features
 
 **Viewer**
@@ -42,11 +38,19 @@ Built for **Claude Design** exports (it reads their `canvas.json`), and works wi
   converter is configured (`CONVERTER_URL`); the Podman setup can start one for you.
 - Presenter view for decks and PDFs: current and next slide, speaker notes, a timer, and an audience window that follows.
 
+| Presentation mode (PDF or HTML deck) | Presenter view |
+|---|---|
+| ![Slides](docs/slides.png) | ![Presenter](docs/presenter.png) |
+
 **Feedback**
 - Comments pinned to a spot on a screen or slide, with replies. The team answers and resolves them from the admin.
 - "Approve" or "Request changes" per version, with name, note and time. The admin shows the status everywhere.
 - Notifications on Telegram and/or any webhook (Slack, a WhatsApp gateway…) when someone opens a prototype,
   comments or approves.
+
+| In the viewer | In the admin |
+|---|---|
+| ![Comments in the viewer](docs/comments.png) | ![Comments and approvals in the admin](docs/admin-comments.png) |
 
 **Sharing**
 - Personal links per recipient: you see who opened what. Links can expire, ask for an email first, and be revoked.
@@ -58,15 +62,67 @@ Built for **Claude Design** exports (it reads their `canvas.json`), and works wi
 - Colour palette (click to copy) and downloadable files (logos, fonts, source files) in the viewer;
   optional download of the original PDF or deck; watermark with the viewer's email.
 
+| Personal links and link preview | Analytics |
+|---|---|
+| ![Personal links](docs/admin-share.png) | ![Analytics](docs/admin-analytics.png) |
+
+| Client portal | Version compare |
+|---|---|
+| ![Client portal](docs/portal.png) | ![Version compare](docs/compare.png) |
+
+| Colours and downloads | Screen list and grid |
+|---|---|
+| ![Colours and downloads](docs/brand-kit.png) | ![Grid](docs/viewer-grid.png) |
+
 **Admin**
 - Drag and drop a zip (prototype), an HTML file (deck), a PDF or a PowerPoint. Each upload becomes a new version, the link never changes, and you can roll back in one click.
 - Optional password per prototype (it protects the files too, not only the page)
 - Team accounts with roles (viewer, editor, admin) and an activity log of who changed what.
 - Your name, colour and logo. UI in English or Bahasa Indonesia.
 
+![Admin](docs/admin.png)
+
 **Hosting**
 - One Cloudflare Worker with R2 for files and D1 for metadata. The free plan is enough for most studios.
 - Or a single Docker / Podman container on any server (Node.js, SQLite, files on disk).
+
+## How it compares
+
+Artboard Host covers the sharing and review part of several tools in one self-hosted app. It is not a design
+tool and not a full brand portal. The table compares it with the sharing features of common alternatives,
+based on their public documentation as of December 2026 (plans and features change, so check before you decide).
+
+✓ yes · ~ partly or on some plans · ✗ no
+
+| | **Artboard Host** | Figma (prototype sharing) | Pitch / Google Slides | DocSend | Markup.io / Filestage | Frontify / Zeroheight | Tiiny.host |
+|---|---|---|---|---|---|---|---|
+| Your own domain and brand, no vendor branding | ✓ | ✗ | ✗ | ~ | ~ | ✓ | ✓ |
+| Self-hosted, you own the data, no per-seat price | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Opens Claude Design exports as they are (canvas tabs, decks) | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ~ |
+| Clickable prototype in device frames | ✓ | ✓ | ✗ | ✗ | ~ | ✗ | ✗ |
+| Presentation mode, PDF, PowerPoint | ✓ | ~ | ✓ | ✓ | ✓ | ~ | ~ |
+| Presenter view (notes, timer, audience window) | ✓ | ~ | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Versions with rollback and side-by-side compare | ✓ | ~ | ~ | ~ | ✓ | ~ | ✗ |
+| Comments pinned to the design | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
+| Approve / request changes | ✓ | ~ | ✗ | ✗ | ✓ | ~ | ✗ |
+| Who opened it, time per page or slide | ✓ | ✗ | ✓ | ✓ | ~ | ~ | ✓ |
+| Personal links: expiry, email gate, revoke | ✓ | ~ | ~ | ✓ | ~ | ~ | ~ |
+| Password per link | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✓ |
+| Client portal (all of a client's work on one page) | ✓ | ~ | ✗ | ✓ | ✓ | ✓ | ✗ |
+| Team accounts, roles, activity log | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ~ |
+| Link previews in chat apps | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ~ |
+| Notifications on open, comment, approval | ✓ (Telegram, webhook) | ✓ | ✓ | ✓ | ✓ | ✓ | ~ |
+| Brand colours and downloadable assets | ~ | ~ | ✗ | ✗ | ✗ | ✓ | ✗ |
+| Watermark, download control | ✓ | ~ | ~ | ✓ | ~ | ✓ | ~ |
+| Embed code | ✓ | ✓ | ✓ | ✓ | ~ | ✓ | ✓ |
+
+**Where the others are still ahead:**
+- **Email notifications and email replies to comments.** Artboard Host sends to Telegram or a webhook only.
+- **Single sign-on (Google, SAML)** for the team, and per-client accounts instead of shared passwords.
+- **Real-time features:** live cursors, "follow the presenter" for remote viewers, live comment updates.
+- **A full brand portal** (Frontify, Zeroheight): guideline pages you edit in place, asset libraries with
+  search, tags and usage rights.
+- **Hosted convenience:** nothing to deploy, back up or update.
 
 ## How an export becomes a prototype
 
@@ -102,6 +158,7 @@ npm run dev
 Admin and viewer are served on different hostnames on purpose (see [Security](#security)).
 
 To try it, run `npm run demo:zip`, create a prototype in the admin and upload `examples/demo.zip`.
+For the presentation mode and presenter view, upload `examples/demo-slides.pdf` to another prototype.
 
 ## Deploy to Cloudflare
 

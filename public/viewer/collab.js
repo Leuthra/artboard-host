@@ -370,7 +370,7 @@ ${D.approve ? `<button class="appr" id="approveBtn" data-cact="approve">${esc(T.
       item = next;
       if (item) {
         track.views[item] = (track.views[item] || 0) + 1;
-        announce({ type: 'pv:at', item });
+        announce({ type: 'pv:at', item, count: host?.count?.() });
       }
       closePopover();
       renderAll();
