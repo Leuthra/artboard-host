@@ -151,6 +151,7 @@
   </div>
   <div class="r">
     <button class="dd" data-menu="device" id="devBtn"><span id="devIcon">${icon('phone')}</span><span id="devLabel"></span>${icon('chev')}</button>
+    ${window.Collab.buttons()}
     <button class="ib" data-menu="options" title="${esc(T.options)}">${icon('more')}</button>
     <button class="ib" data-act="grid" title="${esc(T.allScreens)}">${icon('grid')}</button>
     <button class="ib hide-s" data-act="full" title="${esc(T.fullscreen)}">${icon('full')}</button>
@@ -229,7 +230,7 @@
       const host = `${location.host}${location.pathname}`;
       holder.innerHTML = `<div class="dev k-${dev.kind}${dev.land ? ' land' : ''}" id="dev">
   ${dev.kind === 'browser' ? `<div class="chrome"><span class="tl"><i></i><i></i><i></i></span><span class="addr">${esc(host)}</span><span></span></div>` : ''}
-  <div class="body"><div class="screen" id="screenBox">${SBAR[dev.kind] && !dev.land ? `<div class="sbar k${SBAR[dev.kind]}"><span class="time">9:41</span>${SB_ICONS}</div>` : ''}<iframe id="screen" title="Prototype"></iframe>${
+  <div class="body"><div class="screen" id="screenBox">${SBAR[dev.kind] && !dev.land ? `<div class="sbar k${SBAR[dev.kind]}"><span class="time">9:41</span>${SB_ICONS}</div>` : ''}<iframe id="screen" title="Prototype"></iframe><div class="pins" id="pins"></div>${
     dev.kind === 'iphone' || dev.kind === 'iphone-notch' ? '<span class="hind"></span>' : ''
   }${
     dev.kind === 'iphone' ? '<span class="island"></span>' : dev.kind === 'iphone-notch' ? '<span class="notch"></span>' : dev.kind === 'android' ? '<span class="punch"></span>' : dev.kind === 'laptop' ? '<span class="cam"></span>' : ''
@@ -278,6 +279,12 @@
     holder.style.width = `${W * scale}px`;
     holder.style.height = `${H * scale}px`;
     $('present').classList.toggle('overflow', W * scale > availW + 1 || H * scale > availH + pad + 1);
+    const pins = $('pins');
+    if (pins) {
+      pins.style.top = `${iframe.offsetTop}px`;
+      pins.style.height = `${iframe.offsetHeight}px`;
+    }
+    window.Collab.refresh();
   }
   new ResizeObserver(() => !state.grid && buildFrame()).observe(stage);
 
@@ -300,6 +307,7 @@
     } catch {
       return;
     }
+    doc.defaultView.addEventListener('scroll', () => window.Collab.refresh(), { passive: true });
     // The design runtime renders after "load", so sample the colour again once it has drawn.
     for (const t of [0, 300, 900, 2000]) setTimeout(() => iframe?.contentDocument === doc && tintStatusBar(doc), t);
     // Hotspot hints: clicking somewhere that does nothing flashes everything that can be clicked.
@@ -429,6 +437,7 @@
     if (state.grid) renderGrid();
     else buildFrame();
     syncUrl();
+    window.Collab.setItem(state.grid ? null : state.file);
   }
 
   function renderNav() {
@@ -545,7 +554,9 @@
       if (vars) html += `<div class="mh">${esc(T.theme)}</div>${vars.map((v) => item(`data-variant="${esc(v.file)}"`, esc(v.label), v.file === s.file)).join('')}`;
       html += `<div class="mh">${esc(T.background)}</div><div class="sw">${['dark', 'gray', 'light'].map((b) => `<button data-bg="${b}" class="b-${b}${state.bg === b ? ' on' : ''}" title="${b}"></button>`).join('')}</div>`;
       html += `<div class="sep"></div>${item('data-act="hints"', esc(T.hints), state.hints)}`;
-      html += `<div class="sep"></div>${item('data-act="copy"', `${icon('link')} ${esc(T.copyLink)}`, false)}${item('data-act="keys"', esc(T.shortcuts), false)}`;
+      html += `<div class="sep"></div>${item('data-act="copy"', `${icon('link')} ${esc(T.copyLink)}`, false)}${
+        D.versions.length > 1 ? item('data-act="compare"', esc(T.compareVersions), false) : ''
+      }${item('data-act="keys"', esc(T.shortcuts), false)}`;
       html += `<div class="ver">${esc(t('version', { v: D.version, n: screens.length }))}</div>`;
     } else if (name === 'keys') {
       html = `<div class="keys">${[
@@ -587,7 +598,7 @@
     const m = e.target.closest('[data-menu]');
     if (m) return openMenu(m.dataset.menu, m);
     const inMenu = e.target.closest('#menu');
-    const b = e.target.closest('[data-act],[data-tab],[data-device],[data-zoom],[data-variant],[data-bg]');
+    const b = e.target.closest('[data-act],[data-tab],[data-device],[data-zoom],[data-variant],button[data-bg]');
     if (!inMenu && menuFor && !b) closeMenu();
     if (!b || b.disabled) return;
     const ds = b.dataset;
@@ -655,6 +666,9 @@
         savePrefs();
         closeMenu();
         toast(state.hints ? T.hintsOn : T.hintsOff);
+        break;
+      case 'compare':
+        location.href = `${D.root}/compare?b=${D.version}`;
         break;
       case 'copy': {
         const u = new URL(location.href);
@@ -729,4 +743,34 @@
   });
 
   render();
+  window.Collab.start({
+    pins() {
+      const el = $('pins');
+      if (!el || state.grid || !iframe) return null;
+      let scrollY = 0;
+      try {
+        scrollY = iframe.contentWindow.scrollY;
+      } catch {}
+      const w = el.offsetWidth;
+      return {
+        el,
+        // x: share of the screen width; y: CSS pixels from the top of the page (so pins scroll with it).
+        toPos(e) {
+          const r = el.getBoundingClientRect();
+          const scale = r.width / w || 1;
+          return { x: (e.clientX - r.left) / scale / w, y: (e.clientY - r.top) / scale + scrollY };
+        },
+        place(x, y) {
+          const top = y - scrollY;
+          return top < -20 || top > el.offsetHeight + 20 ? null : { left: x * w, top };
+        },
+      };
+    },
+    go(msg) {
+      if (msg.item && byFile.has(msg.item)) go(msg.item);
+    },
+    step,
+    itemLabel: (file) => byFile.get(file)?.title ?? file,
+    toast,
+  });
 })();

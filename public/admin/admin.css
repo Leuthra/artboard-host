@@ -58,3 +58,81 @@ code{font-size:13px;background:#f1f1ef;padding:2px 6px;border-radius:6px}
 *::-webkit-scrollbar-track{background:transparent}
 *::-webkit-scrollbar-thumb{background:rgba(0,0,0,.22);border-radius:6px}
 *::-webkit-scrollbar-button{display:none;width:0;height:0}
+
+/* ---------- navigation ---------- */
+.top{gap:20px}
+.mainnav{display:flex;gap:4px;flex:1}
+.mainnav a{padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:600}
+.mainnav a:hover{color:var(--ink);background:#f1f1ef}
+.mainnav a.on{color:var(--ink);background:#f1f1ef}
+.me{display:flex;align-items:center;gap:8px;font-size:13px}
+.me a{text-decoration:none;font-weight:600}
+.me form{display:inline}
+.role{font-size:11px;padding:2px 7px;border-radius:99px;background:#f1f1ef;color:var(--muted)}
+.subnav{position:sticky;top:0;z-index:5;display:flex;gap:2px;flex-wrap:wrap;margin:-4px 0 18px;padding:6px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-radius:10px}
+.subnav a{padding:5px 10px;border-radius:7px;text-decoration:none;color:var(--muted);font-size:13px;font-weight:600}
+.subnav a:hover{background:#fff;color:var(--ink)}
+.headactions{display:flex;gap:8px}
+.primary-ghost{border-color:var(--brand);color:var(--brand)}
+h3{margin:22px 0 6px;font-size:14px}
+.card>h3:first-child{margin-top:0}
+section.card,form.card{scroll-margin-top:60px}
+
+/* ---------- share ---------- */
+.share{display:block}
+.sharemain{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center}
+.og{width:260px;aspect-ratio:1200/630;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;background:#f1f1ef}
+.og.empty{display:grid;place-items:center;color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.filebtn{cursor:pointer}
+.linkform{margin-top:12px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.linkform label{flex:1;min-width:150px}
+.linkform label.check{flex:none;min-width:0;padding-bottom:10px}
+code.copyable{cursor:copy}
+tr.dim td{opacity:.5}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.actions form{display:inline}
+.badge.okb{background:#ebfbee;color:#2b8a3e}
+@media (max-width:700px){.sharemain{grid-template-columns:1fr}.og{width:100%}}
+
+/* ---------- analytics ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 6px}
+.stats div{padding:14px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:2px}
+.stats b{font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--muted);font-size:12px}
+.items td{padding-top:8px;padding-bottom:8px}
+.barcell{width:35%}
+.hbar{display:block;height:8px;border-radius:99px;background:var(--brand);min-width:2px}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- comments ---------- */
+.thread{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.thread.resolved{opacity:.6}
+.thead{font-weight:600;margin-bottom:6px}
+.thead a{text-decoration:none}
+.msg{padding:6px 0;border-top:1px dashed var(--line)}
+.msg:first-of-type{border-top:0}
+.msg p{margin:2px 0 0;white-space:pre-wrap}
+.msg.team .who strong{color:var(--brand)}
+.tactions{display:flex;gap:8px;margin-top:8px}
+.reply{flex:1;display:flex;gap:6px}
+.reply input{flex:1}
+
+/* ---------- assets, embed, settings ---------- */
+.drop.small{padding:18px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.sw i{width:22px;height:22px;border-radius:6px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.codebox{display:flex;gap:10px;align-items:flex-start;background:#f1f1ef;border-radius:10px;padding:10px 12px}
+.codebox code{flex:1;background:none;padding:0;word-break:break-all}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.checks{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.palette{margin-bottom:16px}
+textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-weight:400;resize:vertical}
+
+/* ---------- clients, team ---------- */
+.client .chead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.client h3{margin:0}
+.share-link.small{font-size:13px}
+form.inline.tight{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+form.inline.tight input{max-width:170px}

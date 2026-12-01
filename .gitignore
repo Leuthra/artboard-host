@@ -12,3 +12,4 @@ skills/
 dist/
 data/
 deploy/*.env
+public/viewer/pdfjs/

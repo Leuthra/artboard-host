@@ -4,6 +4,6 @@ SESSION_SECRET=change-me-to-a-long-random-string
 
 # Optional local overrides of the defaults in wrangler.jsonc
 # BRAND_NAME=Acme Preview
-# BRAND_COLOR=#E8590C
+# BRAND_COLOR="#E8590C"   (quote it: an unquoted # starts a comment)
 # UI_LANG=id
 # TIMEZONE=Asia/Jakarta

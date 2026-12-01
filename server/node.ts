@@ -11,7 +11,7 @@
  */
 import { serve } from '@hono/node-server';
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { mkdir, readdir, rm, rmdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { Readable } from 'node:stream';
 import { DatabaseSync } from 'node:sqlite';
@@ -96,24 +96,31 @@ function filePath(key: string) {
   return full;
 }
 
+// The content type given on put is kept next to the file ("<name>.__type"), like R2's httpMetadata.
+const TYPE_SUFFIX = '.__type';
+
 const FILES = {
-  async put(key: string, body: ReadableStream | ArrayBuffer | string) {
+  async put(key: string, body: ReadableStream | ArrayBuffer | string, opts: { httpMetadata?: { contentType?: string } } = {}) {
     const full = filePath(key);
     await mkdir(dirname(full), { recursive: true });
     const data = body instanceof ReadableStream ? Readable.fromWeb(body as any) : typeof body === 'string' ? body : Buffer.from(body);
     await writeFile(full, data);
+    const type = opts.httpMetadata?.contentType;
+    if (type && type !== mimeFor(key)) await writeFile(full + TYPE_SUFFIX, type);
+    else await rm(full + TYPE_SUFFIX, { force: true });
   },
   async get(key: string, opts: { onlyIf?: Headers } = {}) {
     const full = filePath(key);
     const info = await stat(full).catch(() => null);
     if (!info?.isFile()) return null;
+    const type = await readFile(full + TYPE_SUFFIX, 'utf8').catch(() => mimeFor(key));
     const httpEtag = `"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
     const meta = {
       key,
       size: info.size,
       httpEtag,
       writeHttpMetadata(headers: Headers) {
-        headers.set('Content-Type', mimeFor(key));
+        headers.set('Content-Type', type);
       },
     };
     if (opts.onlyIf?.get('If-None-Match') === httpEtag) return meta; // no body: precondition failed, like R2
@@ -121,13 +128,13 @@ const FILES = {
   },
   async list({ prefix = '' }: { prefix?: string } = {}) {
     const base = filePath(prefix.replace(/\/$/, '') || '.');
-    const objects: { key: string }[] = [];
+    const objects: { key: string; size: number }[] = [];
     const walk = (dir: string) => {
       if (!existsSync(dir)) return;
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const full = join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
-        else objects.push({ key: full.slice(FILES_DIR.length + 1).split(sep).join('/') });
+        else if (!entry.name.endsWith(TYPE_SUFFIX)) objects.push({ key: full.slice(FILES_DIR.length + 1).split(sep).join('/'), size: statSync(full).size });
       }
     };
     if (existsSync(base) && statSync(base).isDirectory()) walk(base);
@@ -136,6 +143,7 @@ const FILES = {
   async delete(keys: string | string[]) {
     for (const key of Array.isArray(keys) ? keys : [keys]) {
       await rm(filePath(key), { force: true });
+      await rm(filePath(key) + TYPE_SUFFIX, { force: true });
       // Prune folders that became empty.
       for (let dir = dirname(filePath(key)); dir.startsWith(FILES_DIR + sep); dir = dirname(dir)) {
         if ((await readdir(dir).catch(() => ['x'])).length) break;
@@ -160,7 +168,10 @@ const ASSETS = {
 
 // ---------- server ----------
 
-const keys = ['ADMIN_HOST', 'PUBLIC_ORIGIN', 'BRAND_NAME', 'BRAND_COLOR', 'BRAND_LOGO_URL', 'BRAND_HOME_URL', 'UI_LANG', 'TIMEZONE', 'ADMIN_PASSWORD', 'SESSION_SECRET'];
+const keys = [
+  'ADMIN_HOST', 'PUBLIC_ORIGIN', 'BRAND_NAME', 'BRAND_COLOR', 'BRAND_LOGO_URL', 'BRAND_HOME_URL', 'UI_LANG', 'TIMEZONE',
+  'ADMIN_PASSWORD', 'SESSION_SECRET', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'NOTIFY_WEBHOOK_URL', 'CONVERTER_URL',
+];
 const env: Record<string, unknown> = Object.fromEntries(keys.map((k) => [k, process.env[k] ?? '']));
 env.BRAND_NAME ||= 'Artboard Host';
 env.BRAND_COLOR ||= '#0D99FF';

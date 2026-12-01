@@ -1,0 +1,14 @@
+# Install (as the user that runs the containers):
+#   mkdir -p ~/.config/systemd/user && cp deploy/systemd/artboard-backup.* ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now artboard-backup.timer
+# Adjust the path in the .service file if the project is not in ~/artboard-host.
+[Unit]
+Description=Daily Artboard Host backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

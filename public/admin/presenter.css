@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#141414;color:#eee;font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{background:#333}
+button.primary{background:var(--brand);border-color:transparent;color:#fff;font-weight:600}
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid #262626}
+header b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clock{color:#aaa;font-variant-numeric:tabular-nums}
+.timer{display:flex;align-items:center;gap:6px}
+#elapsed{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+main{display:grid;grid-template-columns:1fr 360px;gap:16px;padding:16px;min-height:0}
+.now{display:flex;flex-direction:column;gap:10px;min-height:0}
+.frame{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;background:#000}
+.frame.small{flex:none;aspect-ratio:16/9}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.now nav{display:flex;align-items:center;justify-content:center;gap:12px}
+.now nav button{font-size:20px;padding:4px 18px}
+#pos{min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
+aside{display:flex;flex-direction:column;gap:14px;min-height:0}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:6px}
+.nextwrap .muted{margin-top:6px}
+.notes{flex:1;min-height:0;overflow:auto;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:10px;padding:12px 14px}
+#notes{font-size:17px;line-height:1.6}
+.muted{color:#888}
+footer{display:flex;gap:4px;overflow-x:auto;padding:8px 16px 12px;border-top:1px solid #262626}
+footer button{min-width:36px;padding:4px 8px;font-variant-numeric:tabular-nums}
+footer button.on{background:var(--brand);border-color:transparent;color:#fff}
+@media (max-width:900px){main{grid-template-columns:1fr}aside{display:none}}

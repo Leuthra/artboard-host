@@ -2,11 +2,13 @@ import { admin } from './admin';
 import { configProblem, type Env } from './lib';
 import { publicApp } from './public';
 
-const ADMIN_ASSETS = /^\/admin\/(app\.js|admin\.css|fflate\.js)$/;
-const VIEWER_ASSETS = /^\/viewer\/(viewer\.js|viewer\.css)$/;
+const ADMIN_ASSETS = /^\/admin\/(app\.js|admin\.css|fflate\.js|presenter\.js|presenter\.css)$/;
+const VIEWER_ASSETS = /^\/viewer\/(viewer\.js|viewer\.css|slides\.js|collab\.js|compare\.js|pdfjs\/pdf(\.worker)?\.min\.mjs)$/;
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    // Empty values (e.g. an unquoted "#…" read as a comment) fall back to the defaults.
+    env = { ...env, BRAND_NAME: env.BRAND_NAME || 'Artboard Host', BRAND_COLOR: env.BRAND_COLOR || '#0D99FF' };
     const url = new URL(request.url);
     // ADMIN_HOST may list several hostnames, separated by commas.
     const isAdminHost = env.ADMIN_HOST.split(',').some((h) => h.trim() === url.host);

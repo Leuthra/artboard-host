@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkPassword, cleanPath, configProblem, hashPassword, safeEqual, sign, slugify, verify, withSlugs } from '../src/lib.ts';
+import { checkPassword, cleanPath, configProblem, deviceOf, hashPassword, parsePalette, randomToken, safeEqual, sign, slugify, validEmail, verify, withSlugs } from '../src/lib.ts';
 
 test('cleanPath keeps normal paths and rejects escapes', () => {
   assert.equal(cleanPath('Home.html'), 'Home.html');
@@ -62,4 +62,33 @@ test('withSlugs builds readable, unique URLs', () => {
   });
   assert.deepEqual(m.tabs.map((t) => t.slug), ['phone', 'v-2']);
   assert.deepEqual(m.screens.map((s) => `${s.tab}/${s.slug}`), ['phone/home', 'phone/home-2', 'phone/orphan', 'x/untitled']);
+});
+
+test('parsePalette reads lines and stored JSON, drops bad colours', () => {
+  assert.deepEqual(parsePalette('Primary #e8590c\nInk #18181B\nnot a colour\nShort #abc'), [
+    { name: 'Primary', hex: '#E8590C' },
+    { name: 'Ink', hex: '#18181B' },
+    { name: 'Short', hex: '#ABC' },
+  ]);
+  assert.deepEqual(parsePalette('[{"name":"A","hex":"#000000"},{"name":"B","hex":"red"}]'), [{ name: 'A', hex: '#000000' }]);
+  assert.deepEqual(parsePalette(''), []);
+});
+
+test('deviceOf keeps only the device type and browser', () => {
+  assert.equal(deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit/605 Version/17.0 Mobile/15E148 Safari/604.1'), 'Phone · Safari');
+  assert.equal(deviceOf('Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/120 Safari/537.36 Edg/120'), 'Desktop · Edge');
+  assert.equal(deviceOf('Mozilla/5.0 (iPad; CPU OS 17_0) AppleWebKit/605 Safari/604.1'), 'Tablet · Safari');
+  assert.equal(deviceOf(''), 'Desktop · Other');
+});
+
+test('randomToken is url-safe and unique', () => {
+  const a = randomToken();
+  assert.match(a, /^[A-Za-z0-9_-]{20}$/);
+  assert.notEqual(a, randomToken());
+});
+
+test('validEmail', () => {
+  assert.ok(validEmail('sam@example.com'));
+  assert.ok(!validEmail('sam@'));
+  assert.ok(!validEmail('two words@example.com'));
 });

@@ -11,6 +11,10 @@ export type Env = {
   UI_LANG?: string;
   TIMEZONE?: string;
   ADMIN_PASSWORD: string;
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
+  NOTIFY_WEBHOOK_URL?: string;
+  CONVERTER_URL?: string;
   SESSION_SECRET: string;
 };
 
@@ -23,6 +27,13 @@ export type Project = {
   current_version_id: string | null;
   entry_file: string | null;
   last_version_n: number;
+  show_notes: number;
+  links_only: number;
+  allow_comments: number;
+  allow_download: number;
+  watermark: string;
+  palette: string;
+  og_at: number | null;
   created_at: number;
   updated_at: number;
 };
@@ -39,11 +50,24 @@ export type Version = {
   created_at: number;
 };
 
+export type Slide = { title: string; notes?: string };
+
+/**
+ * What an upload contains.
+ *   prototype: HTML screens grouped in tabs (tabs, screens, entry)
+ *   deck:      one HTML presentation with slides (file, w, h, slides)
+ *   pdf:       one PDF document (file)
+ */
 export type Manifest = {
-  source: 'canvas' | 'readme' | 'html';
+  kind?: 'prototype' | 'deck' | 'pdf'; // missing = prototype
+  source: 'canvas' | 'readme' | 'html' | 'deck' | 'pdf';
   tabs: { id: string; name: string }[];
   screens: { file: string; title: string; tab: string; w: number; h: number }[];
   entry: string | null;
+  file?: string;
+  w?: number;
+  h?: number;
+  slides?: Slide[];
 };
 
 const enc = new TextEncoder();
@@ -236,3 +260,45 @@ export function withSlugs(m: Manifest): SluggedManifest {
   });
   return { ...m, tabs, screens };
 }
+
+/** Unguessable token for share links (about 120 bits). */
+export function randomToken() {
+  return b64url(crypto.getRandomValues(new Uint8Array(15)));
+}
+
+/** "Desktop · Chrome", "Phone · Safari", … from a User-Agent header. Nothing more specific is kept. */
+export function deviceOf(ua: string) {
+  const type = /iPad|Tablet/i.test(ua) ? 'Tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'Phone' : 'Desktop';
+  const browser = /Edg\//.test(ua)
+    ? 'Edge'
+    : /OPR\//.test(ua)
+      ? 'Opera'
+      : /Firefox\//.test(ua)
+        ? 'Firefox'
+        : /Chrome\//.test(ua)
+          ? 'Chrome'
+          : /Safari\//.test(ua)
+            ? 'Safari'
+            : 'Other';
+  return `${type} · ${browser}`;
+}
+
+export type Swatch = { name: string; hex: string };
+
+/** Parses "Primary #E8590C" lines (or a stored JSON list) into swatches. */
+export function parsePalette(input: string): Swatch[] {
+  try {
+    const list = JSON.parse(input);
+    if (Array.isArray(list)) return list.filter((s) => s && /^#[0-9a-f]{3,8}$/i.test(s.hex)).slice(0, 60);
+  } catch {}
+  return input
+    .split('\n')
+    .map((line) => {
+      const m = line.match(/^(.*?)\s*(#[0-9a-f]{3}(?:[0-9a-f]{3})?(?:[0-9a-f]{2})?)\s*$/i);
+      return m ? { name: m[1].trim().slice(0, 60), hex: m[2].toUpperCase() } : null;
+    })
+    .filter((s): s is Swatch => !!s)
+    .slice(0, 60);
+}
+
+export const validEmail = (s: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(s);

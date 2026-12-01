@@ -1,0 +1,6 @@
+[Unit]
+Description=Artboard Host backup
+
+[Service]
+Type=oneshot
+ExecStart=%h/artboard-host/deploy/backup.sh
